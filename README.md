@@ -57,39 +57,58 @@
 
 ---
 
-## To 人类（来自原仓库 README）
+## To 人类
 
-如果目标工程还没有 KK_OLED，可以直接告诉你的编程 Agent（Codex、Trae 等均可）：
+这个仓库是 **ESP32 上的 KK_UI 移植 Demo**，不是原仓库的 STM32 参考工程。你要做的事：
 
-> 将 https://gitee.com/keysking/kk_oled 和 https://gitee.com/keysking/kk_ui 中所提供的 Skills 添加到当前工程。根据项目实际情况接入 KK_OLED 和 KK_UI，并制作kk_ui的演示Demo。
+1. **确认硬件匹配**：ESP32 DevKit + SSD1306 128×64（I²C 0x3C）+ 一个按键接 GPIO33 与 GND。表里不匹配的硬件，先看下面的「适配到你的硬件」。
+2. **打开工程**：用 Arduino IDE 打开 `kk-ui-demo.ino`，开发板选 **ESP32 Dev Module**（或你的 ESP32 开发板型号）。
+3. **编译上传**：点上传；上传速度用 115200（921600 在部分 CH340 板子上会失败）。
+4. **操作**：上电出现图标首页 → **短按**切换条目，**长按**进入/确认；菜单里选「返回」退回首页。
+5. **看串口**（115200）：`OLED_Init: 0` 表示屏幕初始化成功；`KK_UI_Init` 返回 0 表示 UI 初始化成功。
 
-如果当前工程尚未配置屏幕通讯和按键相关引脚，则按实际情况修改并使用如下 Prompt：
+如果你的屏或引脚不一样，把下面这段交给你的编程 Agent 即可改适配（不用重新设计 UI）：
 
-> 将 https://gitee.com/keysking/kk_oled 和 https://gitee.com/keysking/kk_ui 中所提供的 Skills 添加到当前工程。根据项目实际情况接入 KK_OLED 和 KK_UI，并制作kk_ui的演示Demo。
-> 需要你帮我使用如下硬件：使用<IIC1（或者IIC2、SPI等）>，SDA引脚为<PB9>，SCL引脚为<PB8>，UP按键引脚为<PB7>, DOWN按键引脚为<PB6>，OK按键引脚为<PB5>
+> 这是 KK_UI 在 ESP32 上的移植 Demo：https://github.com/Rainbow-tasteSecurityGuard/kk-ui-demo
+> 请把它适配到我的硬件：屏幕 <控制器型号> <分辨率>，I²C SDA=<引脚> SCL=<引脚>，<地址>；按键 <引脚>。
+> 只改 `src/kk_oled_driver.cpp/.h` 和 `kk-ui-demo.ino` 的引脚/输入部分，不要改 KK_UI 运行时和 Demo 应用逻辑。
 
-Agent 会先检查目标工程中已有的源码、构建配置、显示刷新方式和输入硬件，再选择对应的 Skill。安装后的 KK_UI 源码属于目标工程，可以继续修改，不是不可编辑的外部二进制库。
+如果你的工程里**还没有** KK_OLED / KK_UI，想从零接入，请按上游原仓库 README 的「To 人类」让 Agent 做移植：
 
-首次接入需要初始应用时，即使只要求"移植"，没有明确产品界面需求也会接入配套标准 Demo；无需先设计菜单。已有产品界面和本地修改继续保留，有具体产品需求时按需求实现。
+- **KK_UI 原仓库：https://gitee.com/keysking/kk_ui**
+- **KK_OLED 原仓库：https://gitee.com/keysking/kk_oled**
 
-标准 Demo 上电停在图标首页，包含"设置""数据监测""波形""关于设备"四个入口。屏幕亮度编辑会实时控制支持该能力的 OLED，对比度修改可取消回滚；其他条目以开关、确认框、消息框、Toast 等组件名称展示。组件演示包含条目隐藏/禁用，波形进度自动运行、按方向键切换手动并显示波形页绘制 FPS。128×64 使用参考字体、图标、行高和动画。
+> 原仓库给人类的指引（保持原文，供参考）：
+>
+> > 将 https://gitee.com/keysking/kk_oled 和 https://gitee.com/keysking/kk_ui 中所提供的 Skills 添加到当前工程。根据项目实际情况接入 KK_OLED 和 KK_UI，并制作kk_ui的演示Demo。
+> >
+> > 需要你帮我使用如下硬件：使用<IIC1（或者IIC2、SPI等）>，SDA引脚为<PB9>，SCL引脚为<PB8>，UP按键引脚为<PB7>, DOWN按键引脚为<PB6>，OK按键引脚为<PB5>
 
-Demo 自带应用、字模和图标，复制到项目自身源码目录后参与构建；文字和字号不变时直接复用资源。动画间隔实际控制波形速度；开关只演示临时状态。全部设置断电后恢复默认。移植时检查 `OLED_SetContrast()`：支持则接入实屏亮度，不支持则禁用条目并说明。
+## To Agent
 
-## To Agent（来自原仓库 README）
+以下是本仓库（ESP32 移植 Demo）的接入建议，一切以用户的实际工程和命令为准：
 
-以下仅是建议，一切以用户的实际习惯、命令和目标工程为准：
+1. **先确认目标工程现状**：读 `README.md`、`kk-ui-demo.ino`、`src/kk_oled_driver.cpp/.h`、`src/kk_ui_config.h`。本仓库已经是一份可编辑的项目副本，**不要用上游 Skill 资产覆盖或回退**它。
+2. **可改的边界**：硬件相关只改 `src/kk_oled_driver.cpp/.h`（控制器、地址、初始化、寻址）和 `kk-ui-demo.ino`（引脚、按键映射、初始化顺序）；刷新模式在 `src/kk_ui_config.h`（当前 `KK_UI_REFRESH_BLOCKING`）。
+3. **不要动的部分**：`src/kk_oled*.c/.h` 图形核心、`src/kk_ui*.c/.h` 运行时、`kk_ui_app.c/.h`、`kk_ui_fonts.c`、`kk_home_icons.h` 来自上游，只做用户明确要求的增量修改。应用与自定义页不得绕过 KK_UI 并行清屏或提交完整画面。
+4. **输入约定**：本 Demo 是单键 —— 短按（<2 s）=`KK_UI_KEY_DOWN`，长按（≥2 s）=`KK_UI_KEY_OK`。目标硬件有三键（UP/DOWN/OK）或编码器时，把 `kk-ui-demo.ino` 的按键状态机替换为对应引脚/编码器，填 `KK_UI_Input.keys` / `encoder_delta`；不要在 KK_UI 里复制硬件驱动。
+5. **跨平台/换屏/换尺寸**：按上游 Skill 流程处理，`kk-oled-port`（MCU/SDK/总线/控制器/分辨率）、`kk-ui-port`（构建/刷新/输入/128×64 以外的尺寸）、`kk-ui-use`（页面/菜单/事件/提示）、`kk-oled-font`（字模子集）。上游地址见下。
+6. **分层验证，分开报告**：静态检查 / 编译 / 烧录 / 总线观测 / 实屏显示各算一层，不能用编译成功代替实屏通过。本仓库目前只完成**编译验证**，烧录和实屏请按目标硬件执行并明确标注。
+7. **刷新能力如实声明**：阻塞刷新已实现；IT/DMA 入口返回 `OLED_UNSUPPORTED`。若目标平台需要异步，先确认外设/中断/DMA 能力，再改驱动和 `kk_ui_config.h`，不要用阻塞调用冒充。
+8. **硬件驱动只此一处**：屏幕/总线差异都留在 `src/kk_oled_driver.*`；在 KK_UI 层改硬件属于越界。
+9. **不要引入动态内存、额外帧缓冲或运行时控件树**：这是 KK_UI 的设计约束。
 
-1. 下载或克隆原仓库以及 KK_OLED 仓库。
-2. 从原仓库的 `skills/` 中复制所有完整 Skill 文件夹到目标工程的 Skill 目录中，通常是 `.agents/skills/`。
-3. 按客户端要求重新加载 Agent、IDE 扩展或会话，使项目级 Skills 被重新发现。
-4. 根据目标工程实际情况接入 KK_OLED 与 KK_UI；平台、总线或显示控制器问题使用 KK_OLED 对应的移植 Skill 处理。不要求 KK_OLED 先显示检测画面，也不指定目标工程使用的调试、下载或测量工具。
-5. 首次接入、平台迁移、输入与刷新适配或显示尺寸迁移使用 `kk-ui-port`。首次接入未指定产品界面、需要初始应用时，衔接 `kk-ui-use` 安装完整标准 Demo，不停在最小菜单。工程已有 KK_UI 或产品界面时，以现有源码和本地修改为准，不得使用 Skill 资产静默覆盖。
-6. 标准 Demo 安装及首页、菜单、信息页、变量绑定、事件、提示和自定义页面使用 `kk-ui-use` 在应用层实现。标准 Demo 使用已确定的方案；产品需求尚未明确时再讨论实际业务界面。
-7. 只有内置模板和自定义页被证明无法合理完成需求，且用户明确同意扩展核心后，才使用 `kk-ui-extend`。
-8. 沿用目标工程已有的构建、测试、运行和验收方式，说明已经执行的结果与仍待验证的内容，不用一种证据代替另一种证据。
+上游原仓库（**KK_UI**）：**https://gitee.com/keysking/kk_ui**　（依赖的 **KK_OLED**：https://gitee.com/keysking/kk_oled）
 
-> 原仓库地址：**https://gitee.com/keysking/kk_ui**
+## 适配到你的硬件
+
+| 你想换的 | 改哪里 |
+|---|---|
+| I²C 引脚 / 地址 | `kk-ui-demo.ino` 的 `PIN_I2C_SDA/SCL`、`src/kk_oled_driver.cpp` 的 `OLED_I2C_ADDR` |
+| 按键引脚 / 三键 / 编码器 | `kk-ui-demo.ino` 的 `PIN_BTN` 与按键状态机；三键直接把 3 个引脚映射进 `KK_UI_Input.keys` |
+| OLED 控制器（如 SH1106） | `src/kk_oled_driver.cpp` 的初始化序列、列偏移、寻址命令 |
+| 分辨率（如 128×32） | `src/kk_oled_driver.h` 的 `OLED_PHYSICAL_*`、初始化里的 multiplex/COM 引脚，以及 `kk-ui-port` 要求的布局参数 |
+| 异步刷新（IT/DMA） | 先确认平台能力，再实现驱动接口与 `kk_ui_config.h` |
 
 ---
 
